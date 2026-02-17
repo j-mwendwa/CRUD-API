@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    container_name: crud-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://crud_user:crud_password@postgres:5432/crud_db
+      - DEBUG=False
+      - LOG_LEVEL=INFO
+    depends_on:
+      - postgres
+    volumes:
+      - ./app:/app/app
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: crud-postgres
+    environment:
+      - POSTGRES_USER=crud_user
+      - POSTGRES_PASSWORD=crud_password
+      - POSTGRES_DB=crud_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
